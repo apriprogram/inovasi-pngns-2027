@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTSP Pengadilan Negeri Gunung Sugih</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- Google Font: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <canvas id="networkCanvas"></canvas>
+    <a href="index.html" class="back-button" aria-label="Kembali ke Beranda">
+        <i class="fas fa-arrow-left"></i> Beranda
+    </a>
+    <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark Mode">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Header Section -->
+    <header class="mt-4">
+        <img src="logo/logoebrosur.png" alt="Logo Pengadilan">
+    </header>
+
+    <!-- Content Section -->
+    <div class="container content">
+        <h4 class="text-center heading-bold mt-4">Selamat Datang di E-Brosur Pelayanan Terpadu Satu Pindu (PTSP)<br>
+            Pengadilan Negeri Gunung Sugih Kelas I B</h4>
+        <p class="text-center mt-4">Di sini Anda dapat menemukan berbagai layanan yang kami sediakan.</p>
+
+        <!-- Category Buttons Section -->
+        <div class="d-flex flex-wrap justify-content-center my-4 gap-2">
+            <a href="index.html" class="btn py-2 px-4 rounded-pill mr-3 mb-2 category-btn">Beranda</a>
+            <a href="ptsp.umum.html" class="btn py-2 px-4 rounded-pill mr-3 mb-2 category-btn">Umum</a>
+            <a href="ptsp.pidana.html" class="btn py-2 px-4 rounded-pill mr-3 mb-2 category-btn">Pidana</a>
+            <a href="ptsp.perdata.html" class="btn py-2 px-4 rounded-pill mr-3 mb-2 category-btn">Perdata</a>
+            <a href="ptsp.hukum.html" class="btn py-2 px-4 rounded-pill mr-3 mb-2 category-btn active">Hukum</a>
+            <a href="ptsp.posbakum.html" class="btn py-2 px-4 rounded-pill mr-3 mb-2 category-btn">Posbakum</a>
+        </div>
+
+        <!-- Layanan Section with Banner and Description -->
+        <div class="detail-container">
+            <h5 class="text-center">LAYANAN KEPANITERAAN HUKUM</h5>
+            <p class="text-left">
+                1. Permohonan pendaftaran akta pendirian CV <br>
+                2. Permohonan pendaftaran waarmaking surat pernyataan waris <br>
+                3. Permohonan pendaftaran penolakan waris <br>
+                4. Permohonan surat keterangan tidak tersangkut perkara pidana dan perdata <br>
+                5. Permohonan melaksanakan penelitian dan riset <br>
+            </p>
+            <!-- Banner Image with Click to Popup -->
+            <img src="banner/brosur_hukum.jpg" alt="Banner Layanan" class="banner-image" data-toggle="modal"
+                data-target="#imageModal">
+        </div>
+    </div>
+
+
+    <!-- Image Modal Popup -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <img src="banner/brosur_hukum.jpg" alt="Banner Layanan" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Footer Section -->
+    <footer class="footer">
+        <p class="mt-2">&copy; 2024 Pengadilan Negeri Gunung Sugih Kelas I B. Hak Cipta Terlindungi.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        // Theme toggle logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const icon = themeToggleBtn.querySelector('i');
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            icon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                localStorage.setItem('theme', 'light');
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // Network Background Script
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = {
+            x: null,
+            y: null,
+            radius: (canvas.height / 80) * (canvas.width / 80)
+        }
+
+        window.addEventListener('mousemove', function (event) {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.directionY = -this.directionY;
+                }
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < mouse.radius + this.size) {
+                    if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
+                        this.x += 10;
+                    }
+                    if (mouse.x > this.x && this.x > this.size * 10) {
+                        this.x -= 10;
+                    }
+                    if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
+                        this.y += 10;
+                    }
+                    if (mouse.y > this.y && this.y > this.size * 10) {
+                        this.y -= 10;
+                    }
+                }
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 1.5) - 0.75;
+                let directionY = (Math.random() * 1.5) - 0.75;
+                let color = '#38bdf8'; // Sky blue
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                        + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 15000);
+                        ctx.strokeStyle = 'rgba(56, 189, 248,' + opacityValue + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+
+        window.addEventListener('resize', function () {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            mouse.radius = ((canvas.height / 80) * (canvas.height / 80));
+            init();
+        });
+
+        window.addEventListener('mouseout', function () {
+            mouse.x = undefined;
+            mouse.y = undefined;
+        });
+
+        init();
+        animate();
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const content = document.querySelector('.content');
+            if (content) content.classList.add('page-enter');
+
+            const links = document.querySelectorAll('.category-btn, .back-button');
+            links.forEach(link => {
+                link.addEventListener('click', function (e) {
+                    if (this.target === '_blank' || this.getAttribute('href').startsWith('#')) return;
+                    e.preventDefault();
+                    const targetUrl = this.href;
+                    if (content) {
+                        content.classList.remove('page-enter');
+                        content.classList.add('page-leave');
+                        setTimeout(() => {
+                            window.location.href = targetUrl;
+                        }, 300);
+                    } else {
+                        window.location.href = targetUrl;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

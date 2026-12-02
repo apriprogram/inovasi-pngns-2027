@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>Speech Recognition App</title>
+    <style>
+        body,
+        button {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #2a0808;
+            /* Dark Red Background */
+            background-image: none;
+            overflow: hidden;
+        }
+
+        #networkCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: #1d1d1f;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: none;
+            border: 2px solid #ff3b30;
+            max-width: 480px;
+            width: 100%;
+            margin: auto;
+            box-sizing: border-box;
+        }
+
+        .logo img {
+            width: 80px;
+            height: auto;
+            margin-bottom: 8px;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: #1d1d1f;
+            font-weight: 600;
+            margin-bottom: 0px;
+            margin-top: 0px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle,
+        .header .subtitle {
+            margin: 0px 0 10px 0;
+            color: #86868b;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        #output-text {
+            font-size: 0.95rem;
+            padding: 16px;
+            background-color: #f5f5f7;
+            border-radius: 16px;
+            box-shadow: none;
+            border: 1px solid #e5e5ea;
+            text-align: left;
+            color: #1d1d1f;
+            min-height: 250px;
+            margin-bottom: 10px;
+            margin-top: 12px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            overflow-y: auto;
+        }
+
+        #output-text::before {
+            content: "Anda Mengucapkan: ";
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #86868b;
+            display: block;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-buttons {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50px;
+            padding: 8px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        body.dark-mode .action-buttons {
+            background: rgba(30, 30, 30, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .button {
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            margin: 0;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            box-shadow: none;
+            white-space: nowrap;
+        }
+
+        .action-buttons button#start-button {
+            flex: 1;
+        }
+
+        .button-primary {
+            background-color: #0071e3;
+        }
+
+        .button-primary:hover {
+            background-color: #0077ed;
+        }
+
+        .button-secondary {
+            background-color: #e5e5ea;
+            color: #1d1d1f;
+        }
+
+        .button-secondary:hover {
+            background-color: #d1d1d6;
+        }
+
+        /* Responsive styling */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+                border-radius: 16px;
+                padding-bottom: 100px;
+            }
+
+            h2 {
+                font-size: 1.15rem;
+                margin-bottom: 16px;
+            }
+
+            .button {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+
+            #output-text {
+                min-height: 200px;
+                padding: 12px;
+                margin-top: 16px;
+            }
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background-color: #110000;
+        }
+
+        body.dark-mode .container {
+            background: rgba(28, 28, 30, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+        }
+
+        body.dark-mode h2 {
+            color: #f5f5f7;
+        }
+
+        body.dark-mode #output-text {
+            background-color: #1c1c1e;
+            border-color: #3a3a3c;
+            color: #f5f5f7;
+        }
+
+        body.dark-mode #output-text::before {
+            color: #a1a1a6;
+        }
+
+        body.dark-mode .button-secondary {
+            background-color: #3a3a3c;
+            color: #f5f5f7;
+        }
+
+        body.dark-mode .button-secondary:hover {
+            background-color: #48484a;
+        }
+
+        body.dark-mode .content {
+            color: #f5f5f7;
+        }
+
+        /* Custom Select Styling */
+        .custom-select-wrapper {
+            position: relative;
+            user-select: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .custom-select-trigger {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid #e5e5ea;
+            background-color: #ffffff;
+            color: #1d1d1f;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+        }
+
+        .custom-select-trigger:after {
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            content: '\f078';
+            font-size: 12px;
+            color: #86868b;
+            margin-left: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .custom-select-wrapper.open .custom-select-trigger {
+            border-color: #ff3b30;
+            box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.1);
+        }
+
+        .custom-select-wrapper.open .custom-select-trigger:after {
+            transform: rotate(180deg);
+        }
+
+        .custom-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e5ea;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .custom-select-wrapper.open .custom-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-option {
+            padding: 12px 20px;
+            font-size: 14px;
+            color: #1d1d1f;
+            cursor: pointer;
+            transition: background 0.1s ease;
+            text-align: left;
+        }
+
+        .custom-option:hover {
+            background: #f5f5f7;
+            color: #ff3b30;
+        }
+
+        .custom-option.selected {
+            background: #ffe4e6;
+            color: #ff3b30;
+            font-weight: 500;
+        }
+
+        body.dark-mode .custom-select-trigger {
+            background-color: #1c1c1e;
+            color: #f5f5f7;
+            border-color: #3a3a3c;
+        }
+
+        body.dark-mode .custom-options {
+            background: #2c2c2e;
+            border-color: #3a3a3c;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-mode .custom-option {
+            color: #f5f5f7;
+        }
+
+        body.dark-mode .custom-option:hover {
+            background: #3a3a3c;
+            color: #ff6961;
+        }
+
+        body.dark-mode .custom-option.selected {
+            background: #1c1c1e;
+            color: #ff6961;
+        }
+
+        .theme-toggle-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px) saturate(180%);
+            -webkit-backdrop-filter: blur(15px) saturate(180%);
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #ffffff;
+            z-index: 100;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body.dark-mode .theme-toggle-btn {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .back-button {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px) saturate(180%);
+            -webkit-backdrop-filter: blur(15px) saturate(180%);
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: #ffffff;
+            z-index: 100;
+            padding: 8px 12px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        body.dark-mode .back-button {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .back-button:hover {
+            background: rgba(0, 0, 0, 0.7);
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        body.dark-mode .back-button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        @media (max-width: 576px) {
+            .theme-toggle-btn {
+                width: 30px;
+                height: 30px;
+                font-size: 0.85rem;
+                top: 8px;
+                right: 8px;
+            }
+
+            .back-button {
+                padding: 4px 10px;
+                font-size: 0.75rem;
+                top: 8px;
+                left: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="networkCanvas"></canvas>
+    <a href="../index.html" class="back-button" aria-label="Kembali ke Portal">
+        <i class="fas fa-arrow-left"></i> Kembali
+    </a>
+    <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark Mode">
+        <i class="fas fa-moon"></i>
+    </button>
+    <div class="content">
+        <div class="container">
+            <div class="logo">
+                <img src="logo/abadi.png" alt="Logo PNG">
+
+            </div>
+            <h3>Aplikasi Alat Bantu Dengar Disabilitas</h3>
+            <p class="subtitle">Pengadilan Negeri Gunung Sugih</p>
+            <div style="margin-bottom: 8px;">
+                <label for="languageSelect"
+                    style="font-size:14px; color:#86868b; font-weight:500; margin-bottom:4px; display:block; text-align:left;">Pilih
+                    Bahasa:</label>
+                <select class="form-control" id="languageSelect" style="border-radius: 12px; padding: 10px;">
+                    <option value="id-ID">Bahasa Indonesia</option>
+                    <option value="en-US">Bahasa Inggris</option>
+                    <option value="ar-SA">Bahasa Arab</option>
+                    <option value="ja-JP">Bahasa Jepang</option>
+                    <option value="jv-ID">Bahasa Jawa</option>
+                    <option value="zh-CN">Bahasa Cina</option>
+                </select>
+            </div>
+            <div id="output-text">Teks Hasil Narasi</div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button id="start-button" class="button button-primary"><i class="fas fa-microphone"></i> Mulai</button>
+        <button id="stop-button" class="button" style="background-color: #ff3b30; color: white;"><i
+                class="fas fa-stop"></i> Stop</button>
+        <button id="restart-button" class="button button-secondary"><i class="fas fa-redo"></i> Restart</button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var outputText = document.getElementById('output-text');
+            var startButton = document.getElementById('start-button');
+            var stopButton = document.getElementById('stop-button');
+            var restartButton = document.getElementById('restart-button');
+            var languageSelect = document.getElementById('languageSelect');
+            var recognition = new webkitSpeechRecognition();
+
+            function recognizeSpeech() {
+                recognition.lang = languageSelect.value;
+                recognition.onresult = function (event) {
+                    var speechResult = event.results[0][0].transcript;
+                    outputText.textContent = speechResult;
+                    var utterance = new SpeechSynthesisUtterance(speechResult);
+                    utterance.lang = languageSelect.value;
+                    window.speechSynthesis.speak(utterance);
+                };
+                recognition.start();
+            }
+
+            startButton.addEventListener('click', recognizeSpeech);
+
+            stopButton.addEventListener('click', function () {
+                recognition.stop();
+                window.speechSynthesis.cancel();
+            });
+
+            restartButton.addEventListener('click', function () {
+                recognition.stop();
+                window.speechSynthesis.cancel();
+                outputText.textContent = "Teks Hasil Narasi";
+            });
+
+            // Theme toggle logic
+            var themeToggleBtn = document.getElementById('theme-toggle');
+            var icon = themeToggleBtn.querySelector('i');
+
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            }
+
+            themeToggleBtn.addEventListener('click', function () {
+                document.body.classList.toggle('dark-mode');
+                if (document.body.classList.contains('dark-mode')) {
+                    localStorage.setItem('theme', 'dark');
+                    icon.classList.replace('fa-moon', 'fa-sun');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    icon.classList.replace('fa-sun', 'fa-moon');
+                }
+            });
+
+            // Custom Select Dropdown initialization
+            const selects = document.querySelectorAll('select.form-control');
+            selects.forEach(select => {
+                select.style.display = 'none';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'custom-select-wrapper';
+                select.parentNode.insertBefore(wrapper, select);
+                wrapper.appendChild(select);
+
+                const trigger = document.createElement('div');
+                trigger.className = 'custom-select-trigger';
+                trigger.innerHTML = `<span>${select.options[select.selectedIndex].text}</span>`;
+                wrapper.appendChild(trigger);
+
+                const optionsList = document.createElement('div');
+                optionsList.className = 'custom-options';
+                wrapper.appendChild(optionsList);
+
+                Array.from(select.options).forEach(option => {
+                    const customOption = document.createElement('div');
+                    customOption.className = 'custom-option' + (option.selected ? ' selected' : '');
+                    customOption.textContent = option.text;
+                    customOption.dataset.value = option.value;
+
+                    customOption.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        select.value = this.dataset.value;
+                        select.dispatchEvent(new Event('change'));
+
+                        trigger.querySelector('span').textContent = this.textContent;
+
+                        optionsList.querySelectorAll('.custom-option').forEach(opt => opt.classList.remove('selected'));
+                        this.classList.add('selected');
+
+                        wrapper.classList.remove('open');
+                    });
+                    optionsList.appendChild(customOption);
+                });
+
+                trigger.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    document.querySelectorAll('.custom-select-wrapper').forEach(w => {
+                        if (w !== wrapper) w.classList.remove('open');
+                    });
+                    wrapper.classList.toggle('open');
+                });
+            });
+
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+            });
+        });
+    </script>
+    <script>
+        // Network Background Script (Red Theme)
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = {
+            x: null,
+            y: null,
+            radius: (canvas.height / 80) * (canvas.width / 80)
+        }
+
+        window.addEventListener('mousemove', function (event) {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.directionY = -this.directionY;
+                }
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < mouse.radius + this.size) {
+                    if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
+                        this.x += 10;
+                    }
+                    if (mouse.x > this.x && this.x > this.size * 10) {
+                        this.x -= 10;
+                    }
+                    if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
+                        this.y += 10;
+                    }
+                    if (mouse.y > this.y && this.y > this.size * 10) {
+                        this.y -= 10;
+                    }
+                }
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 1.5) - 0.75;
+                let directionY = (Math.random() * 1.5) - 0.75;
+                let color = '#ff3b30'; // Red
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                        + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 15000);
+                        ctx.strokeStyle = 'rgba(255, 59, 48,' + opacityValue + ')'; // Red
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+
+        window.addEventListener('resize', function () {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            mouse.radius = ((canvas.height / 80) * (canvas.height / 80));
+            init();
+        });
+
+        window.addEventListener('mouseout', function () {
+            mouse.x = undefined;
+            mouse.y = undefined;
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+
+</html>

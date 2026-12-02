@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speech Translation</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    /* General styling */
+    body,
+    button,
+    #translation,
+    select {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0f172a;
+      /* Dark Blue */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #networkCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      color: #1d1d1f;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .container-custom {
+      max-width: 540px;
+      margin: 0 auto;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      border: none;
+      background-color: #ffffff;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+      width: 95%;
+    }
+
+    .logo img {
+      width: 140px;
+      height: auto;
+      margin-bottom: 4px;
+    }
+
+    .header {
+      text-align: center;
+    }
+
+    h1,
+    .header h1 {
+      margin: 0;
+      color: #1d1d1f;
+      font-size: 22px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+
+    p.subtitle,
+    .header .subtitle {
+      margin: 2px 0 0 0;
+      color: #86868b;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .form-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 150px;
+      margin-bottom: 2px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #86868b;
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: block;
+      text-align: left;
+    }
+
+    .form-control {
+      padding: 10px 32px 10px 16px;
+      border-radius: 999px;
+      border: 1px solid #e5e5ea;
+      font-size: 14px;
+      color: #1d1d1f;
+      background-color: #f5f5f7;
+      box-shadow: none;
+      height: auto;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url('data:image/svg+xml;utf8,<svg fill="%2386868b" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+      background-repeat: no-repeat;
+      background-position-x: calc(100% - 16px);
+      background-position-y: center;
+      transition: border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .form-control:focus {
+      border-color: #0071e3;
+      box-shadow: none;
+      outline: none;
+    }
+
+    .action-buttons {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 50px;
+      padding: 8px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.dark-mode .action-buttons {
+      background: rgba(30, 30, 30, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .action-buttons button {
+      margin: 0;
+      border-radius: 50px;
+      font-size: 13px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .action-buttons button#start {
+      flex: 1;
+      background-color: #0071e3;
+    }
+
+    .action-buttons button#start:hover {
+      background-color: #0077ed;
+    }
+
+    .action-buttons button#stop {
+      background-color: #ff3b30;
+    }
+
+    .action-buttons button#restart {
+      background-color: #8e8e93;
+    }
+
+    /* Styling the translation box */
+    .translation-container {
+      position: relative;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    #translation {
+      font-size: 15px;
+      font-weight: 400;
+      padding: 16px;
+      border-radius: 16px;
+      background-color: #f5f5f7;
+      border: 1px solid #e5e5ea;
+      color: #1d1d1f;
+      text-align: left;
+      min-height: 300px;
+      max-height: 400px;
+      overflow-y: auto;
+      margin-bottom: 0;
+      margin-top: 8px;
+      box-shadow: none;
+      line-height: 1.6;
+    }
+
+    footer {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #86868b;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Divider style */
+    .divider {
+      width: 100%;
+      border-top: 1px solid #e5e5ea;
+      margin: 12px 0;
+    }
+
+    /* Responsiveness adjustments */
+    @media (max-width: 768px) {
+      .container-custom {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .logo img {
+        width: 100px;
+        margin-bottom: 12px;
+      }
+
+      h1,
+      .header h1 {
+        font-size: 20px !important;
+      }
+
+      #translation {
+        font-size: 14px;
+        min-height: 250px;
+        padding: 16px;
+      }
+
+      .container-custom {
+        padding-bottom: 120px;
+        /* Space for the bottom widget */
+      }
+    }
+
+    @media (max-width: 576px) {
+      .form-group {
+        margin-bottom: 4px !important;
+      }
+
+      .theme-toggle-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+        top: 8px;
+        right: 8px;
+      }
+
+      .back-button {
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        top: 8px;
+        left: 8px;
+      }
+
+      .container-custom {
+        padding-bottom: 120px;
+        /* Space for the bottom widget */
+      }
+
+      .form-controls {
+        flex-direction: column;
+        gap: 0px;
+        align-items: stretch;
+      }
+
+      .form-group {
+        width: 100%;
+      }
+
+      .form-control {
+        width: 100%;
+      }
+    }
+
+    /* Dark Mode */
+    body.dark-mode {
+      background: #1c1c1e;
+    }
+
+    body.dark-mode .container-custom {
+      background-color: #2c2c2e;
+      border-color: #0a84ff;
+    }
+
+    body.dark-mode h1,
+    body.dark-mode .header h1 {
+      color: #f5f5f7 !important;
+    }
+
+    body.dark-mode p.subtitle,
+    body.dark-mode .header .subtitle {
+      color: #a1a1a6 !important;
+    }
+
+    body.dark-mode .form-group label {
+      color: #a1a1a6;
+    }
+
+    body.dark-mode #translation {
+      background-color: #1c1c1e;
+      color: #f5f5f7;
+      border-color: #3a3a3c;
+    }
+
+    body.dark-mode .divider {
+      border-color: #3a3a3c;
+    }
+
+    body.dark-mode .content {
+      color: #f5f5f7;
+    }
+
+    /* Custom Select Styling */
+    .custom-select-wrapper {
+      position: relative;
+      user-select: none;
+      width: 100%;
+    }
+
+    .custom-select-trigger {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid #e5e5ea;
+      background-color: #ffffff;
+      color: #1d1d1f;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+    }
+
+    .custom-select-trigger:after {
+      font-family: "Font Awesome 5 Free";
+      font-weight: 900;
+      content: '\f078';
+      font-size: 12px;
+      color: #86868b;
+      margin-left: 10px;
+      transition: transform 0.2s ease;
+    }
+
+    .custom-select-wrapper.open .custom-select-trigger {
+      border-color: #0071e3;
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
+    }
+
+    .custom-select-wrapper.open .custom-select-trigger:after {
+      transform: rotate(180deg);
+    }
+
+    .custom-options {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e5ea;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .custom-select-wrapper.open .custom-options {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .custom-option {
+      padding: 12px 20px;
+      font-size: 14px;
+      color: #1d1d1f;
+      cursor: pointer;
+      transition: background 0.1s ease;
+      text-align: left;
+    }
+
+    .custom-option:hover {
+      background: #f5f5f7;
+      color: #0071e3;
+    }
+
+    .custom-option.selected {
+      background: #e0f2fe;
+      color: #0071e3;
+      font-weight: 500;
+    }
+
+    body.dark-mode .custom-select-trigger {
+      background-color: #1c1c1e;
+      color: #f5f5f7;
+      border-color: #3a3a3c;
+    }
+
+    body.dark-mode .custom-options {
+      background: #2c2c2e;
+      border-color: #3a3a3c;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    body.dark-mode .custom-option {
+      color: #f5f5f7;
+    }
+
+    body.dark-mode .custom-option:hover {
+      background: #3a3a3c;
+      color: #0a84ff;
+    }
+
+    body.dark-mode .custom-option.selected {
+      background: #1c1c1e;
+      color: #0a84ff;
+    }
+
+    .theme-toggle-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(15px) saturate(180%);
+      -webkit-backdrop-filter: blur(15px) saturate(180%);
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #ffffff;
+      z-index: 100;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.dark-mode .theme-toggle-btn {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .back-button {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(15px) saturate(180%);
+      -webkit-backdrop-filter: blur(15px) saturate(180%);
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #ffffff;
+      z-index: 100;
+      padding: 8px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    body.dark-mode .back-button {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .back-button:hover {
+      background: rgba(0, 0, 0, 0.7);
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    body.dark-mode .back-button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Network Geometric Background -->
+  <canvas id="networkCanvas"></canvas>
+
+  <a href="../index.html" class="back-button" aria-label="Kembali ke Portal">
+    <i class="fas fa-arrow-left"></i> Kembali
+  </a>
+  <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark Mode">
+    <i class="fas fa-moon"></i>
+  </button>
+  <div class="content">
+    <div class="container-custom">
+      <div class="logo">
+        <img src="logo/simabara.png" alt="Logo PNG">
+      </div>
+
+      <div class="header">
+        <h1>Sistem Penerjemah Berbasis Suara</h1>
+        <p class="subtitle mt-2">Pengadilan Negeri Gunung Sugih</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-controls">
+        <div class="form-group">
+          <label for="fromLanguage">Dari Bahasa:</label>
+          <select class="form-control" id="fromLanguage">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">Bahasa Inggris</option>
+            <option value="ar">Bahasa Arab</option>
+            <option value="ja">Bahasa Jepang</option>
+            <option value="jv">Bahasa Jawa</option>
+            <option value="zh">Bahasa Cina</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="toLanguage">Ke Bahasa:</label>
+          <select class="form-control" id="toLanguage">
+            <option value="en">Bahasa Inggris</option>
+            <option value="ar">Bahasa Arab</option>
+            <option value="ja">Bahasa Jepang</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="jv">Bahasa Jawa</option>
+            <option value="zh">Bahasa Cina</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="translation-container">
+        <p id="translation">Hasil Terjemahan...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <button id="start"><i class="fas fa-microphone"></i> Mulai</button>
+    <button id="stop"><i class="fas fa-stop"></i> Stop</button>
+    <button id="restart"><i class="fas fa-redo"></i> Restart</button>
+  </div>
+  <script>
+    // JavaScript code remains unchanged as in your original version
+    const startButton = document.getElementById('start');
+    const stopButton = document.getElementById('stop');
+    const restartButton = document.getElementById('restart');
+    const translationText = document.getElementById('translation');
+    const fromLanguageSelect = document.getElementById('fromLanguage');
+    const toLanguageSelect = document.getElementById('toLanguage');
+
+    let recognizing = false; // State to keep track of whether recognition is ongoing
+    let recognition; // Define recognition outside of the startSpeechRecognition function
+    let lastTranslatedText = ''; // Variable to store the last translated text
+
+    startButton.addEventListener('click', () => {
+      if (!recognizing) {
+        startSpeechRecognition();
+        recognizing = true;
+        startButton.textContent = 'Mendengarkan...'; // Change button text to indicate recognition is ongoing
+      } else {
+        restartRecognition();
+      }
+    });
+
+    stopButton.addEventListener('click', () => {
+      if (recognizing) {
+        recognition.stop();
+        recognizing = false;
+        startButton.innerHTML =
+          '<i class="fas fa-microphone"></i> Mulai'; // Reset button text if recognition is stopped manually
+      }
+    });
+
+    restartButton.addEventListener('click', () => {
+      if (recognizing) {
+        recognition.stop();
+        recognizing = false;
+      }
+      startButton.innerHTML =
+        '<i class="fas fa-microphone"></i> Mulai'; // Add microphone icon before the text
+      translationText.textContent = 'Hasil Terjemahan...'; // Set translation text back to its initial state
+    });
+
+
+    function startSpeechRecognition() {
+      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+      const langMap = {
+        'id': 'id-ID',
+        'en': 'en-US',
+        'ar': 'ar-SA',
+        'ja': 'ja-JP',
+        'jv': 'jv-ID',
+        'zh': 'zh-CN'
+      };
+      recognition.lang = langMap[fromLanguageSelect.value] || 'id-ID';
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        translationText.textContent = 'Hasil Terjemahan...';
+        translate(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Recognition error:', event.error);
+        if (recognizing) {
+          recognition.stop();
+        }
+        recognizing = false;
+        startButton.innerHTML =
+          '<i class="fas fa-microphone"></i> Mulai'; // Reset button text to its original state
+      };
+
+      recognition.onend = () => {
+        recognizing = false;
+        startButton.innerHTML =
+          '<i class="fas fa-microphone"></i> Mulai'; // Reset button text to its original state
+      };
+
+      recognition.start();
+    }
+
+    function restartRecognition() {
+      if (recognizing) {
+        recognition.stop();
+      }
+      recognizing = false;
+      startButton.innerHTML =
+        '<i class="fas fa-microphone"></i> Mulai Recording'; // Reset button text to its original state
+    }
+
+    async function translate(text) {
+      try {
+        const fromLanguage = fromLanguageSelect.value;
+        const toLanguage = toLanguageSelect.value;
+
+        lastTranslatedText = await googleTranslate(text, {
+          from: fromLanguage,
+          to: toLanguage
+        });
+        translationText.textContent = lastTranslatedText;
+        speak(lastTranslatedText, toLanguage);
+      } catch (error) {
+        console.error('Translation error:', error);
+        translationText.textContent = 'Translation error';
+      }
+    }
+
+    // Function to detect language
+    function googleDetectLanguage(text) {
+      return new Promise((resolve, reject) => {
+        const apiUrl =
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&q=${encodeURI(text)}`;
+        fetch(apiUrl)
+          .then(response => response.json())
+          .then(data => {
+            const language = data[2];
+            resolve({
+              language
+            });
+          })
+          .catch(reject);
+      });
+    }
+
+    // Function to translate text
+    function googleTranslate(text, {
+      from = 'auto',
+      to = 'en'
+    } = {}) {
+      return new Promise((resolve, reject) => {
+        const apiUrl =
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURI(text)}`;
+        fetch(apiUrl)
+          .then(response => response.json())
+          .then(data => {
+            const translatedText = data[0][0][0];
+            resolve(translatedText);
+          })
+          .catch(reject);
+      });
+    }
+
+    function speak(text, lang) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      switch (lang) {
+        case 'en':
+          utterance.lang = 'en-US';
+          break;
+        case 'ja':
+          utterance.lang = 'ja-JP';
+          break;
+        case 'id':
+          utterance.lang = 'id-ID';
+          break;
+        case 'jv':
+          utterance.lang = 'jv-ID';
+          break;
+        case 'zh':
+          utterance.lang = 'zh-CN';
+          break;
+        case 'ar':
+          utterance.lang = 'ar-SA';
+          break;
+        default:
+          utterance.lang = 'en-US';
+          break;
+      }
+      speechSynthesis.speak(utterance);
+    }
+
+    // Theme toggle logic
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const icon = themeToggleBtn.querySelector('i');
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      if (document.body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      } else {
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      }
+    });
+
+    // Custom Select Dropdown initialization
+    document.addEventListener('DOMContentLoaded', function () {
+      const selects = document.querySelectorAll('select.form-control');
+      selects.forEach(select => {
+        select.style.display = 'none';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'custom-select-wrapper';
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+
+        const trigger = document.createElement('div');
+        trigger.className = 'custom-select-trigger';
+        trigger.innerHTML = `<span>${select.options[select.selectedIndex].text}</span>`;
+        wrapper.appendChild(trigger);
+
+        const optionsList = document.createElement('div');
+        optionsList.className = 'custom-options';
+        wrapper.appendChild(optionsList);
+
+        Array.from(select.options).forEach(option => {
+          const customOption = document.createElement('div');
+          customOption.className = 'custom-option' + (option.selected ? ' selected' : '');
+          customOption.textContent = option.text;
+          customOption.dataset.value = option.value;
+
+          customOption.addEventListener('click', function (e) {
+            e.stopPropagation();
+            select.value = this.dataset.value;
+            select.dispatchEvent(new Event('change'));
+
+            trigger.querySelector('span').textContent = this.textContent;
+
+            optionsList.querySelectorAll('.custom-option').forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+
+            wrapper.classList.remove('open');
+          });
+          optionsList.appendChild(customOption);
+        });
+
+        trigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          document.querySelectorAll('.custom-select-wrapper').forEach(w => {
+            if (w !== wrapper) w.classList.remove('open');
+          });
+          wrapper.classList.toggle('open');
+        });
+      });
+
+      document.addEventListener('click', function () {
+        document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+      });
+    });
+  </script>
+
+  <script>
+    // Network Background Script
+    const canvas = document.getElementById('networkCanvas');
+    const ctx = canvas.getContext('2d');
+    let particlesArray;
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let mouse = {
+      x: null,
+      y: null,
+      radius: (canvas.height / 80) * (canvas.width / 80)
+    }
+
+    window.addEventListener('mousemove', function (event) {
+      mouse.x = event.x;
+      mouse.y = event.y;
+    });
+
+    class Particle {
+      constructor(x, y, directionX, directionY, size, color) {
+        this.x = x;
+        this.y = y;
+        this.directionX = directionX;
+        this.directionY = directionY;
+        this.size = size;
+        this.color = color;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+      update() {
+        if (this.x > canvas.width || this.x < 0) {
+          this.directionX = -this.directionX;
+        }
+        if (this.y > canvas.height || this.y < 0) {
+          this.directionY = -this.directionY;
+        }
+        let dx = mouse.x - this.x;
+        let dy = mouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < mouse.radius + this.size) {
+          if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
+            this.x += 10;
+          }
+          if (mouse.x > this.x && this.x > this.size * 10) {
+            this.x -= 10;
+          }
+          if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
+            this.y += 10;
+          }
+          if (mouse.y > this.y && this.y > this.size * 10) {
+            this.y -= 10;
+          }
+        }
+        this.x += this.directionX;
+        this.y += this.directionY;
+        this.draw();
+      }
+    }
+
+    function init() {
+      particlesArray = [];
+      let numberOfParticles = (canvas.height * canvas.width) / 9000;
+      for (let i = 0; i < numberOfParticles; i++) {
+        let size = (Math.random() * 2) + 1;
+        let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+        let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+        let directionX = (Math.random() * 1.5) - 0.75;
+        let directionY = (Math.random() * 1.5) - 0.75;
+        let color = '#38bdf8'; // Sky blue
+        particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+      }
+    }
+
+    function connect() {
+      let opacityValue = 1;
+      for (let a = 0; a < particlesArray.length; a++) {
+        for (let b = a; b < particlesArray.length; b++) {
+          let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+            + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+          if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+            opacityValue = 1 - (distance / 15000);
+            ctx.strokeStyle = 'rgba(56, 189, 248,' + opacityValue + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+      }
+      connect();
+    }
+
+    window.addEventListener('resize', function () {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      mouse.radius = ((canvas.height / 80) * (canvas.height / 80));
+      init();
+    });
+
+    window.addEventListener('mouseout', function () {
+      mouse.x = undefined;
+      mouse.y = undefined;
+    });
+
+    init();
+    animate();
+  </script>
+
+  <!-- Bootstrap JS and dependencies -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+
+</html>

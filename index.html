@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Aplikasi</title>
+    <meta name="description" content="Portal utama untuk mengakses seluruh aplikasi layanan">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #fcfcfd;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --card-radius: 28px;
+            --border-color: #f3f4f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4rem 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            font-weight: 700;
+            color: #000000;
+            margin-bottom: 0.75rem;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto;
+            gap: 1.5rem;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .card {
+            border-radius: var(--card-radius);
+            padding: 2.5rem 2rem;
+            text-decoration: none;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: none;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Card 1: SIMABARA (Blue) */
+        .card-simabara {
+            background-color: #e0f2fe;
+            grid-column: span 1;
+        }
+
+        .card-simabara:hover {
+            border-color: #0ea5e9;
+        }
+
+        /* Card 2: ABADI (Red) */
+        .card-abadi {
+            background-color: #ffe4e6;
+            grid-column: span 1;
+        }
+
+        .card-abadi:hover {
+            border-color: #f43f5e;
+        }
+
+        /* Card 3: EBROSUR (Orange) */
+        .card-ebrosur {
+            background-color: #ffedd5;
+            grid-column: span 1;
+        }
+
+        .card-ebrosur:hover {
+            border-color: #f97316;
+        }
+
+        .icon-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            font-size: 1.25rem;
+            box-shadow: none;
+            border: 1px solid #f3f4f6;
+        }
+
+        .card-abadi .icon-circle {
+            background-color: rgba(255, 255, 255, 0.6);
+            border: none;
+            font-size: 1.5rem;
+        }
+
+        .card-simabara .icon-circle,
+        .card-ebrosur .icon-circle {
+            background-color: rgba(255, 255, 255, 0.6);
+            border: none;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #111827;
+            letter-spacing: -0.5px;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        .card-abadi p {
+            color: #4b5563;
+        }
+
+        .card-ebrosur p {
+            color: #475569;
+        }
+
+        .button-pill {
+            margin-top: auto;
+            align-self: flex-start;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            background-color: #f3f4f6;
+            color: #374151;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .button-pill i {
+            transition: transform 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .card:hover .button-pill i {
+            transform: translateX(4px);
+        }
+
+        .card-abadi .button-pill {
+            background-color: rgba(255, 255, 255, 0.5);
+            border: none;
+        }
+
+        .card-simabara .button-pill,
+        .card-ebrosur .button-pill {
+            background-color: rgba(255, 255, 255, 0.5);
+            border: none;
+        }
+
+        @media (max-width: 900px) {
+            .portal-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .portal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2.25rem;
+            }
+
+            .widget-section {
+                grid-template-columns: 1fr;
+            }
+
+            .widget-card:last-child {
+                grid-column: span 1;
+            }
+        }
+
+        /* Widget Section */
+        .widget-section {
+            margin-top: 4rem;
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .widget-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: var(--card-radius);
+            padding: 2.5rem;
+            border: 2px solid rgba(0, 0, 0, 0.04);
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .widget-card:hover {
+            transform: translateY(-5px);
+            border-color: #d1d5db;
+        }
+
+        .widget-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid #f3f4f6;
+            padding-bottom: 0.75rem;
+        }
+
+        .widget-card h3 i {
+            color: #4b5563;
+        }
+
+        /* Jam Pelayanan */
+        .jam-pelayanan ul {
+            list-style: none;
+        }
+
+        .jam-pelayanan li {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #f3f4f6;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        .jam-pelayanan li:last-child {
+            border-bottom: none;
+        }
+
+        .jam-pelayanan li strong {
+            color: #111827;
+        }
+
+        .jam-buka {
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .jam-tutup {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        /* Link & Medsos */
+        .link-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            color: #374151;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .link-btn:hover {
+            background-color: #f3f4f6;
+            transform: translateY(-2px);
+        }
+
+        .link-btn.youtube:hover {
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+
+        .link-btn.instagram:hover {
+            color: #e1306c;
+            border-color: #e1306c;
+        }
+
+        .link-btn.website:hover {
+            color: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .link-btn.jadwal:hover {
+            color: #10b981;
+            border-color: #10b981;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Portal Aplikasi Layanan</h1>
+        <p class="subtitle">Akses seluruh solusi layanan secara terpadu dari satu tempat.</p>
+    </header>
+
+    <div class="portal-grid">
+
+        <!-- SIMABARA -->
+        <a href="./SIMABARA/index.html" class="card card-simabara">
+            <div class="icon-row">
+                <div class="icon-circle">📦</div>
+                <div class="icon-circle">📊</div>
+            </div>
+            <h2>SIMABARA</h2>
+            <p>Sistem Manajemen Barang Bukti dan Rampasan. Kelola aset dengan mudah di satu platform.</p>
+            <div class="button-pill">
+                Buka Aplikasi <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- ABADI -->
+        <a href="./ABADI/ABADI.html" class="card card-abadi">
+            <div class="icon-row">
+                <div class="icon-circle">🎙️</div>
+            </div>
+            <h2>ABADI</h2>
+            <p>Konversi suara ke teks. Solusi pencatatan narasi lisan interaktif dan akurat.</p>
+            <div class="button-pill">
+                Buka Aplikasi <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+        <!-- EBROSUR -->
+        <a href="./EBROSUR/index.html" class="card card-ebrosur">
+            <div class="icon-row">
+                <div class="icon-circle">📄</div>
+            </div>
+            <h2>E-Brosur</h2>
+            <p>Portal interaktif untuk Pelayanan Terpadu Satu Pintu. Temukan informasi dan panduan.</p>
+            <div class="button-pill">
+                Buka Aplikasi <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Widget Section -->
+    <div class="widget-section">
+
+        <!-- Jam Pelayanan -->
+        <div class="widget-card jam-pelayanan">
+            <h3><i class="far fa-clock"></i> Jam Pelayanan</h3>
+            <ul>
+                <li><span>Senin - Kamis</span> <span class="jam-buka">08:00 - 16:30</span></li>
+                <li><span>Jumat</span> <span class="jam-buka">08:00 - 17:00</span></li>
+                <li><span>Sabtu - Minggu</span> <span class="jam-tutup">Tutup</span></li>
+                <li><span>Istirahat (Sen. - Kam.)</span> <strong>12:00 - 13:00</strong></li>
+                <li><span>Istirahat (Jumat)</span> <strong>11:30 - 13:30</strong></li>
+            </ul>
+        </div>
+
+        <!-- Link Penting -->
+        <div class="widget-card">
+            <h3><i class="fas fa-link"></i> Akses Cepat</h3>
+            <div class="link-grid">
+                <a href="https://jadwalsidang.web.id/" class="link-btn jadwal">
+                    <i class="fas fa-gavel"></i> Jadwal Sidang
+                </a>
+                <a href="https://pn-gunungsugih.go.id" target="_blank" class="link-btn website">
+                    <i class="fas fa-globe"></i> Website
+                </a>
+                <a href="https://youtube.com/" target="_blank" class="link-btn youtube">
+                    <i class="fab fa-youtube"></i> YouTube
+                </a>
+                <a href="https://instagram.com/" target="_blank" class="link-btn instagram">
+                    <i class="fab fa-instagram"></i> Instagram
+                </a>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>
